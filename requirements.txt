@@ -25,7 +25,7 @@ asn1crypto==1.5.1
     # via scramp
 attrs==26.1.0
     # via aiohttp
-authlib==1.9.11
+authlib==1.9.12
     # via -r requirements.in
 beautifulsoup4==4.15.0
     # via -r requirements.in
@@ -42,7 +42,7 @@ charset-normalizer==3.4.6
     # via requests
 click==8.3.1
     # via uvicorn
-cloud-sql-python-connector[pg8000]==1.24.2
+cloud-sql-python-connector[pg8000]==1.24.3
     # via -r requirements.in
 cryptography==46.0.5
     # via
@@ -52,7 +52,7 @@ cryptography==46.0.5
     #   joserfc
 dnspython==2.8.0
     # via cloud-sql-python-connector
-fastapi==0.167.0
+fastapi==0.168.3
     # via -r requirements.in
 frozenlist==1.8.0
     # via
@@ -63,7 +63,7 @@ google-api-core[grpc]==2.30.0
     #   google-cloud-core
     #   google-cloud-sql
     #   google-cloud-storage
-google-auth==2.63.5
+google-auth==2.63.7
     # via
     #   -r requirements.in
     #   cloud-sql-python-connector
@@ -75,7 +75,7 @@ google-cloud-core==2.5.0
     # via google-cloud-storage
 google-cloud-sql==0.1.1
     # via cloud-sql-python-connector
-google-cloud-storage==3.18.1
+google-cloud-storage==3.18.2
     # via -r requirements.in
 google-crc32c==1.8.0
     # via
@@ -192,7 +192,7 @@ typing-inspection==0.4.2
     #   pydantic
 urllib3==2.6.3
     # via requests
-uvicorn==0.56.0
+uvicorn==0.58.0
     # via -r requirements.in
 yarl==1.23.0
     # via aiohttp
