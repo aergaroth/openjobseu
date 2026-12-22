@@ -79,9 +79,9 @@ def test_run_dorking_discovery_success_path(monkeypatch):
             return MockGreenhouseAdapter()
         return MockUnknownAdapter()
 
-    mock_google_search = MagicMock()
+    mock_search = MagicMock()
     # Symulujemy: strona 1 ma dwa różne wyniki, strona 2 ma duplikat z pierwszej strony + coś nowego, strona 3 jest pusta
-    mock_google_search.side_effect = [
+    mock_search.side_effect = [
         [
             "https://boards.greenhouse.io/companyA/jobs/1",
             "https://boards.greenhouse.io/companyB",
@@ -112,7 +112,7 @@ def test_run_dorking_discovery_success_path(monkeypatch):
 
     monkeypatch.setattr(dorking_module, "list_providers", mock_list_providers)
     monkeypatch.setattr(dorking_module, "get_adapter", mock_get_adapter)
-    monkeypatch.setattr(dorking_module, "google_custom_search", mock_google_search)
+    monkeypatch.setattr(dorking_module, "serper_search", mock_search)
     monkeypatch.setattr(dorking_module, "get_engine", lambda: DummyEngine())
     monkeypatch.setattr(dorking_module, "insert_discovered_slugs", mock_insert)
 
@@ -138,17 +138,17 @@ def test_run_dorking_discovery_success_path(monkeypatch):
         assert item["provider"] == "greenhouse"
         assert item["discovery_source"] == "dorking"
 
-    # Weryfikacja zapytań do Google
-    assert mock_google_search.call_count == 3
-    mock_google_search.assert_any_call('site:boards.greenhouse.io "Europe"', num_results=10, start=1)
-    mock_google_search.assert_any_call('site:boards.greenhouse.io "Europe"', num_results=10, start=11)
-    mock_google_search.assert_any_call('site:boards.greenhouse.io "Europe"', num_results=10, start=21)
+    # Weryfikacja zapytań do wyszukiwarki
+    assert mock_search.call_count == 3
+    mock_search.assert_any_call('site:boards.greenhouse.io "Europe"', num_results=10, page=1)
+    mock_search.assert_any_call('site:boards.greenhouse.io "Europe"', num_results=10, page=2)
+    mock_search.assert_any_call('site:boards.greenhouse.io "Europe"', num_results=10, page=3)
 
     # Weryfikacja throttling'u (2 strony z wynikami wywołują sleep + 1 pauza po zakończeniu providera)
     assert mock_sleep.call_count == 3
 
 
-def test_run_dorking_discovery_google_api_error(monkeypatch):
+def test_run_dorking_discovery_search_api_error(monkeypatch):
     mock_list_providers = MagicMock(return_value=["greenhouse"])
 
     class MockGreenhouseAdapter:
@@ -157,8 +157,8 @@ def test_run_dorking_discovery_google_api_error(monkeypatch):
     monkeypatch.setattr(dorking_module, "list_providers", mock_list_providers)
     monkeypatch.setattr(dorking_module, "get_adapter", lambda p: MockGreenhouseAdapter())
 
-    # Symulujemy nagłą awarię API (np. wyczerpanie dziennego limitu Google Custom Search)
-    monkeypatch.setattr(dorking_module, "google_custom_search", MagicMock(side_effect=RuntimeError("Quota exceeded")))
+    # Symulujemy nagłą awarię API (np. wyczerpanie kredytów w Serperze)
+    monkeypatch.setattr(dorking_module, "serper_search", MagicMock(side_effect=RuntimeError("Quota exceeded")))
 
     # Upewniamy się, że środowisko potrafi bezpiecznie złapać wyjątek z API bez wysadzania całego Workera
     result = run_dorking_discovery()
@@ -167,16 +167,3 @@ def test_run_dorking_discovery_google_api_error(monkeypatch):
     # najistotniejsze jest to, żeby funkcja zwróciła słownik metryk, a nie spowodowała hard-crash.
     assert "status" in result
     assert result.get("discovered_slugs", 0) == 0
-
-
-def test_dorking_handles_google_api_quota_exhaustion(monkeypatch):
-    """Simulate Google Custom Search API quotas in dorking."""
-    from app.workers.discovery import dorking
-
-    def mock_search(*args, **kwargs):
-        raise Exception("Quota exceeded for quota metric")
-
-    monkeypatch.setattr(dorking, "google_custom_search", mock_search)
-
-    result = dorking.run_dorking_discovery()
-    assert result["status"] == "ok"

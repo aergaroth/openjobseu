@@ -102,7 +102,7 @@ Create/update GitHub **repository variables** (not secrets) with the Terraform o
 - `GCP_SERVICE_ACCOUNT_TERRAFORM_PLAN_PROD`
 - `GCP_SERVICE_ACCOUNT_ASSETS_PROD`
 
-The remaining application secrets (`DEV_GOOGLE_CLIENT_SECRET`, `PROD_GOOGLE_API_KEY`, etc.) stay in GitHub Secrets because they are application data, not cloud authentication material.
+The remaining application secrets (`DEV_GOOGLE_CLIENT_SECRET`, `PROD_SERPER_API_KEY`, etc.) stay in GitHub Secrets because they are application data, not cloud authentication material.
 
 ### Migration / cleanup checklist
 
