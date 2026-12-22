@@ -28,6 +28,9 @@ logger.info("logging configured")
 
 BOOTSTRAP_RETRY_DELAY_SECONDS = 2.0
 READINESS_EXEMPT_PATHS = {"/health", "/ready"}
+# How long a request arriving during a cold start is held before getting 503.
+# Must stay below the Cloud Scheduler attempt_deadline.
+READINESS_WAIT_TIMEOUT_SECONDS = 60.0
 
 
 def _run_db_bootstrap_once() -> None:
@@ -163,8 +166,15 @@ async def readiness_gate(request: Request, call_next):
         return await call_next(request)
 
     bootstrap_enforced = bool(getattr(app.state, "bootstrap_enforced", False))
-    is_ready = bool(getattr(app.state, "ready", False))
-    if bootstrap_enforced and not is_ready:
+    if bootstrap_enforced and not getattr(app.state, "ready", False):
+        # Hold the request instead of rejecting it: on a cold start the triggering request arrives
+        # before bootstrap ends, and with CPU throttling bootstrap needs an in-flight request to get CPU.
+        bootstrap_task = getattr(app.state, "bootstrap_task", None)
+        if bootstrap_task is not None and not bootstrap_task.done():
+            # asyncio.wait does not cancel the task on timeout.
+            await asyncio.wait({bootstrap_task}, timeout=READINESS_WAIT_TIMEOUT_SECONDS)
+
+    if bootstrap_enforced and not getattr(app.state, "ready", False):
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={"ready": False, "detail": "service_initializing"},

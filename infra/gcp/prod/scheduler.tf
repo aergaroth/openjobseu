@@ -33,7 +33,12 @@ resource "google_cloud_scheduler_job" "tick_ingestion" {
   region           = var.scheduler_region
   schedule         = "*/35 * * * *" # every 35 minutes
   time_zone        = "UTC"
-  attempt_deadline = "30s"
+  attempt_deadline = "90s" # covers a cold start (DB bootstrap)
+
+  retry_config {
+    retry_count          = 3
+    min_backoff_duration = "15s"
+  }
 
   http_target {
     http_method = "POST"
@@ -91,7 +96,12 @@ resource "google_cloud_scheduler_job" "dorking_discovery" {
   region           = var.scheduler_region
   schedule         = "20 1 * * *" # at 01:20 AM every day (off-peak, ~3h before maintenance at 04:05)
   time_zone        = "UTC"
-  attempt_deadline = "30s"
+  attempt_deadline = "90s" # covers a cold start (DB bootstrap)
+
+  retry_config {
+    retry_count          = 3
+    min_backoff_duration = "15s"
+  }
 
   http_target {
     http_method = "POST"
@@ -113,7 +123,12 @@ resource "google_cloud_scheduler_job" "tick_maintenance" {
   region           = var.scheduler_region
   schedule         = "5 */4 * * *" # at minute 5 past every 4th hour (staggered)
   time_zone        = "UTC"
-  attempt_deadline = "30s"
+  attempt_deadline = "90s" # covers a cold start (DB bootstrap)
+
+  retry_config {
+    retry_count          = 3
+    min_backoff_duration = "15s"
+  }
 
   http_target {
     http_method = "POST"
@@ -135,7 +150,12 @@ resource "google_cloud_scheduler_job" "discovery_company_sources" {
   region           = var.scheduler_region
   schedule         = "10 */6 * * *" # at minute 10 past every 6th hour
   time_zone        = "UTC"
-  attempt_deadline = "30s"
+  attempt_deadline = "90s" # covers a cold start (DB bootstrap)
+
+  retry_config {
+    retry_count          = 3
+    min_backoff_duration = "15s"
+  }
 
   http_target {
     http_method = "POST"
@@ -157,7 +177,12 @@ resource "google_cloud_scheduler_job" "discovery_careers" {
   region           = var.scheduler_region
   schedule         = "30 */6 * * *" # at minute 30 past every 6th hour
   time_zone        = "UTC"
-  attempt_deadline = "30s"
+  attempt_deadline = "90s" # covers a cold start (DB bootstrap)
+
+  retry_config {
+    retry_count          = 3
+    min_backoff_duration = "15s"
+  }
 
   http_target {
     http_method = "POST"
@@ -179,7 +204,12 @@ resource "google_cloud_scheduler_job" "discovery_ats_reverse" {
   region           = var.scheduler_region
   schedule         = "50 */6 * * *" # at minute 50 past every 6th hour
   time_zone        = "UTC"
-  attempt_deadline = "30s"
+  attempt_deadline = "90s" # covers a cold start (DB bootstrap)
+
+  retry_config {
+    retry_count          = 3
+    min_backoff_duration = "15s"
+  }
 
   http_target {
     http_method = "POST"
@@ -201,7 +231,12 @@ resource "google_cloud_scheduler_job" "discovery_guess" {
   region           = var.scheduler_region
   schedule         = "10 1-23/6 * * *" # at minute 10 one hour after each discovery batch starts
   time_zone        = "UTC"
-  attempt_deadline = "30s"
+  attempt_deadline = "90s" # covers a cold start (DB bootstrap)
+
+  retry_config {
+    retry_count          = 3
+    min_backoff_duration = "15s"
+  }
 
   http_target {
     http_method = "POST"
@@ -223,7 +258,12 @@ resource "google_cloud_scheduler_job" "discovery_slug_harvest" {
   region           = var.scheduler_region
   schedule         = "20 1-23/6 * * *" # at minute 20 one hour after each discovery batch starts
   time_zone        = "UTC"
-  attempt_deadline = "30s"
+  attempt_deadline = "90s" # covers a cold start (DB bootstrap)
+
+  retry_config {
+    retry_count          = 3
+    min_backoff_duration = "15s"
+  }
 
   http_target {
     http_method = "POST"
@@ -245,7 +285,12 @@ resource "google_cloud_scheduler_job" "discovery_promote_discovered" {
   region           = var.scheduler_region
   schedule         = "30 1-23/6 * * *" # at minute 30 one hour after each discovery batch starts
   time_zone        = "UTC"
-  attempt_deadline = "30s"
+  attempt_deadline = "90s" # covers a cold start (DB bootstrap)
+
+  retry_config {
+    retry_count          = 3
+    min_backoff_duration = "15s"
+  }
 
   http_target {
     http_method = "POST"
