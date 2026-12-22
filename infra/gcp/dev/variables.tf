@@ -56,21 +56,9 @@ variable "allowed_auth_email" {
   description = "Email allowed to access the audit panel"
 }
 
-variable "google_api_key" {
-  type        = string
-  description = "Google Custom Search API Key"
-  sensitive   = true
-}
-
-variable "google_cse_id" {
-  type        = string
-  description = "Google Custom Search Engine ID"
-  sensitive   = true
-}
-
 variable "serper_api_key" {
   type        = string
-  description = "Serper.dev API key (Google SERP proxy, fallback for dorking)"
+  description = "Serper.dev API key (Google SERP proxy, used for dorking)"
   sensitive   = true
 }
 

@@ -3,42 +3,6 @@ provider "google" {
   region  = var.region
 }
 
-resource "google_secret_manager_secret" "google_api_key" {
-  secret_id = "google-api-key"
-  replication {
-    auto {}
-  }
-}
-
-resource "google_secret_manager_secret_version" "google_api_key" {
-  secret      = google_secret_manager_secret.google_api_key.id
-  secret_data = var.google_api_key
-}
-
-resource "google_secret_manager_secret_iam_member" "cloud_run_google_api_key" {
-  secret_id = google_secret_manager_secret.google_api_key.id
-  role      = "roles/secretmanager.secretAccessor"
-  member    = "serviceAccount:${data.google_service_account.cloud_run_runtime.email}"
-}
-
-resource "google_secret_manager_secret" "google_cse_id" {
-  secret_id = "google-cse-id"
-  replication {
-    auto {}
-  }
-}
-
-resource "google_secret_manager_secret_version" "google_cse_id" {
-  secret      = google_secret_manager_secret.google_cse_id.id
-  secret_data = var.google_cse_id
-}
-
-resource "google_secret_manager_secret_iam_member" "cloud_run_google_cse_id" {
-  secret_id = google_secret_manager_secret.google_cse_id.id
-  role      = "roles/secretmanager.secretAccessor"
-  member    = "serviceAccount:${data.google_service_account.cloud_run_runtime.email}"
-}
-
 
 resource "google_secret_manager_secret" "serper_api_key" {
   secret_id = "serper-api-key"
@@ -147,25 +111,6 @@ resource "google_cloud_run_v2_service" "this" {
       env {
         name  = "TICK_TASK_DISPATCH_DEADLINE"
         value = "1800s"
-      }
-      env {
-        name = "GOOGLE_API_KEY"
-        value_source {
-          secret_key_ref {
-            secret  = google_secret_manager_secret.google_api_key.secret_id
-            version = "latest"
-          }
-        }
-      }
-
-      env {
-        name = "GOOGLE_CSE_ID"
-        value_source {
-          secret_key_ref {
-            secret  = google_secret_manager_secret.google_cse_id.secret_id
-            version = "latest"
-          }
-        }
       }
       env {
         name = "SERPER_API_KEY"
