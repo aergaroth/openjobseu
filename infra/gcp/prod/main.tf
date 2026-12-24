@@ -21,6 +21,42 @@ resource "google_secret_manager_secret_iam_member" "cloud_run_serper_api_key" {
   member    = "serviceAccount:cloudrun-prod-runtime@openjobseu.iam.gserviceaccount.com"
 }
 
+resource "google_secret_manager_secret" "google_client_secret" {
+  secret_id = "google-client-secret"
+  replication {
+    auto {}
+  }
+}
+
+resource "google_secret_manager_secret_version" "google_client_secret" {
+  secret      = google_secret_manager_secret.google_client_secret.id
+  secret_data = var.google_client_secret
+}
+
+resource "google_secret_manager_secret_iam_member" "cloud_run_google_client_secret" {
+  secret_id = google_secret_manager_secret.google_client_secret.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:cloudrun-prod-runtime@openjobseu.iam.gserviceaccount.com"
+}
+
+resource "google_secret_manager_secret" "session_secret_key" {
+  secret_id = "session-secret-key"
+  replication {
+    auto {}
+  }
+}
+
+resource "google_secret_manager_secret_version" "session_secret_key" {
+  secret      = google_secret_manager_secret.session_secret_key.id
+  secret_data = var.session_secret_key
+}
+
+resource "google_secret_manager_secret_iam_member" "cloud_run_session_secret_key" {
+  secret_id = google_secret_manager_secret.session_secret_key.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:cloudrun-prod-runtime@openjobseu.iam.gserviceaccount.com"
+}
+
 resource "google_cloud_run_v2_service" "this" {
   name                = var.service_name
   location            = var.region
@@ -68,12 +104,22 @@ resource "google_cloud_run_v2_service" "this" {
         value = var.google_client_id
       }
       env {
-        name  = "GOOGLE_CLIENT_SECRET"
-        value = var.google_client_secret
+        name = "GOOGLE_CLIENT_SECRET"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.google_client_secret.secret_id
+            version = "latest"
+          }
+        }
       }
       env {
-        name  = "SESSION_SECRET_KEY"
-        value = var.session_secret_key
+        name = "SESSION_SECRET_KEY"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.session_secret_key.secret_id
+            version = "latest"
+          }
+        }
       }
       env {
         name  = "ALLOWED_AUTH_EMAIL"
@@ -143,6 +189,13 @@ resource "google_cloud_run_v2_service" "this" {
     percent = 100
     type    = "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
   }
+
+  depends_on = [
+    google_secret_manager_secret_version.google_client_secret,
+    google_secret_manager_secret_version.session_secret_key,
+    google_secret_manager_secret_iam_member.cloud_run_google_client_secret,
+    google_secret_manager_secret_iam_member.cloud_run_session_secret_key,
+  ]
 }
 
 resource "google_storage_bucket_iam_member" "cloud_run_feed_write" {
