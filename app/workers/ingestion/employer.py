@@ -14,6 +14,7 @@ from storage.repositories.ats_repository import (
     mark_ats_synced,
 )
 
+from app.utils.ats_slug import loggable_ats_slug
 from app.utils.tick_context import get_current_tick_context
 from app.workers.ingestion.log_helpers import log_ingestion
 from app.workers.ingestion.fetch import FetchCompanyJobsError, fetch_company_jobs
@@ -76,7 +77,7 @@ def ingest_company(company: dict):
     provider = str(company.get("ats_provider") or "").strip().lower()
     updated_since = company.get("last_sync_at") if GLOBAL_INCREMENTAL_FETCH else None
     company_id = str(company.get("company_id") or "")
-    ats_slug = company.get("ats_slug")
+    ats_slug = loggable_ats_slug(provider, company.get("ats_slug"))
     tick_context = get_current_tick_context()
 
     logger.info(
@@ -116,7 +117,7 @@ def ingest_company(company: dict):
             extra={
                 "company_id": company.get("company_id"),
                 "ats_provider": company.get("ats_provider"),
-                "ats_slug": company.get("ats_slug"),
+                "ats_slug": ats_slug,
                 **tick_context,
             },
         )
@@ -136,7 +137,7 @@ def ingest_company(company: dict):
             extra={
                 "company_id": company.get("company_id"),
                 "ats_provider": provider,
-                "ats_slug": company.get("ats_slug"),
+                "ats_slug": ats_slug,
                 **tick_context,
             },
         )
@@ -305,7 +306,9 @@ def run_employer_ingestion() -> dict:
                         extra={
                             "company_id": str(company_context.get("company_id") or ""),
                             "ats_provider": company_context.get("ats_provider"),
-                            "ats_slug": company_context.get("ats_slug"),
+                            "ats_slug": loggable_ats_slug(
+                                company_context.get("ats_provider"), company_context.get("ats_slug")
+                            ),
                             **tick_context,
                         },
                     )

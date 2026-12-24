@@ -2,6 +2,7 @@ import uuid
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from storage.db_engine import get_engine
+from app.utils.ats_slug import loggable_ats_slug
 
 engine = get_engine()
 
@@ -161,7 +162,7 @@ def get_discovered_company_ats(q: str | None = None, limit: int = 100) -> list[d
             .all()
         )
 
-    return [dict(row) for row in rows]
+    return [{**row, "ats_slug": loggable_ats_slug(row["provider"], row["ats_slug"])} for row in rows]
 
 
 def get_discovery_candidates(q: str | None = None, limit: int = 50) -> list[dict]:

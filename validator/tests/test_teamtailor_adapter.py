@@ -85,7 +85,7 @@ def _mock_resp(payload):
     return m
 
 
-def _raw_job_with_injected(job, token="token123", included_data=None):
+def _raw_job_with_injected(job, company_id="company-1", company_name="Acme GmbH", included_data=None):
     """Simulate what fetch() injects into a raw job before normalize() sees it."""
     if included_data is None:
         included_data = [INCLUDED_DEPT, INCLUDED_LOC]
@@ -93,7 +93,8 @@ def _raw_job_with_injected(job, token="token123", included_data=None):
 
     included = _T._build_included_lookups(included_data)
     job = dict(job)
-    job["_ats_slug"] = token
+    job["_company_id"] = company_id
+    job["_company_name"] = company_name
     job["_included"] = included
     job["_updated_at_flat"] = (job.get("attributes") or {}).get("updated-at")
     return job
@@ -164,7 +165,7 @@ def test_teamtailor_fetch_single_page(monkeypatch):
     jobs = adapter.fetch({"ats_slug": "token123"})
 
     assert len(jobs) == 1
-    assert jobs[0]["_ats_slug"] == "token123"
+    assert "token123" not in repr(jobs)
     assert ("departments", "99") in jobs[0]["_included"]
     assert ("locations", "77") in jobs[0]["_included"]
     assert jobs[0]["_updated_at_flat"] == "2024-03-01T12:00:00.000Z"
@@ -267,7 +268,7 @@ def test_teamtailor_probe_empty_result(monkeypatch):
 
 def test_teamtailor_normalize_missing_slug_raises():
     adapter = TeamtailorAdapter()
-    with pytest.raises(ValueError, match="Missing _ats_slug"):
+    with pytest.raises(ValueError, match="Missing _company_id"):
         adapter.normalize({})
 
 
@@ -298,8 +299,8 @@ def test_teamtailor_normalize_valid_job():
     result = adapter.normalize(job)
 
     assert result is not None
-    assert result["job_id"] == "teamtailor:token123:12345"
-    assert result["source"] == "teamtailor:token123"
+    assert result["job_id"] == "teamtailor:company-1:12345"
+    assert result["source"] == "teamtailor:company-1"
     assert result["source_job_id"] == "12345"
     assert result["title"] == "Backend Engineer"
     assert result["department"] == "Engineering"
@@ -383,11 +384,11 @@ def test_teamtailor_normalize_multiple_locations():
     assert "berlin" in scope.lower()
 
 
-def test_teamtailor_normalize_company_name_derived_from_slug():
+def test_teamtailor_normalize_company_name_falls_back_to_registry_name():
     adapter = TeamtailorAdapter()
-    job = _raw_job_with_injected(_make_job(), token="my-company-token")
+    job = _raw_job_with_injected(_make_job(), company_name="My Company")
 
     result = adapter.normalize(job)
 
     assert result is not None
-    assert result["company_name"] == "My Company Token"
+    assert result["company_name"] == "My Company"

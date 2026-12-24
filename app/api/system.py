@@ -11,6 +11,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 
 
 from app.logging import should_use_text_logs
+from app.utils.ats_slug import SECRET_SLUG_PROVIDERS
 from app.utils.cloud_tasks import create_tick_task, is_tick_queue_configured
 from app.utils.tick_context import build_tick_context
 from app.utils.tick_formatting import format_tick_summary
@@ -89,6 +90,13 @@ def preview_job_endpoint(provider: str, slug: str, job_id: str | None = None):
         adapter = get_adapter(provider)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+    # The slug arrives as a query parameter, which request logs record.
+    if provider.strip().lower() in SECRET_SLUG_PROVIDERS:
+        raise HTTPException(
+            status_code=400,
+            detail="Preview is unavailable for this provider: its slug is an API token and must not be sent in a URL.",
+        )
 
     output = [f"Fetching jobs for '{slug}' via '{provider}'...\n"]
 
