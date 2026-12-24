@@ -2,7 +2,7 @@
 set -euo pipefail
 
 INSTANCE_NAME="${BASTION_INSTANCE_NAME:-openjobseu-audit-bastion}"
-ZONE="${BASTION_ZONE:-europe-north1-a}"
+ZONE="${BASTION_ZONE:-europe-north1-b}"
 LOCAL_PORT="${BASTION_LOCAL_PORT:-8888}"
 REMOTE_PORT="${BASTION_REMOTE_PORT:-8888}"
 
