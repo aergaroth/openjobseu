@@ -5,6 +5,7 @@ from typing import Any, Dict, Iterable, Iterator, Tuple
 import requests
 
 from app.adapters.ats.base import ATSAdapter
+from app.utils.ats_slug import loggable_ats_slug
 
 logger = logging.getLogger("openjobseu.ingestion.employer")
 
@@ -22,6 +23,7 @@ def _map_fetch_exception(
     exc: Exception,
 ) -> str:
     duration_ms = int((time.perf_counter() - start_time) * 1000)
+    ats_slug = loggable_ats_slug(provider, company.get("ats_slug"))
 
     if isinstance(exc, requests.HTTPError):
         status_code = getattr(getattr(exc, "response", None), "status_code", None)
@@ -30,7 +32,7 @@ def _map_fetch_exception(
             extra={
                 "company_id": company.get("company_id"),
                 "ats_provider": provider,
-                "ats_slug": company.get("ats_slug"),
+                "ats_slug": ats_slug,
                 "status_code": status_code,
                 "duration_ms": duration_ms,
             },
@@ -43,7 +45,7 @@ def _map_fetch_exception(
             extra={
                 "company_id": company.get("company_id"),
                 "ats_provider": provider,
-                "ats_slug": company.get("ats_slug"),
+                "ats_slug": ats_slug,
                 "error_type": type(exc).__name__,
                 "duration_ms": duration_ms,
             },
@@ -56,7 +58,7 @@ def _map_fetch_exception(
             extra={
                 "company_id": company.get("company_id"),
                 "ats_provider": provider,
-                "ats_slug": company.get("ats_slug"),
+                "ats_slug": ats_slug,
                 "error_type": type(exc).__name__,
                 "duration_ms": duration_ms,
             },
@@ -68,7 +70,7 @@ def _map_fetch_exception(
         extra={
             "company_id": company.get("company_id"),
             "ats_provider": provider,
-            "ats_slug": company.get("ats_slug"),
+            "ats_slug": ats_slug,
             "error": str(exc),
             "error_type": type(exc).__name__,
             "duration_ms": duration_ms,

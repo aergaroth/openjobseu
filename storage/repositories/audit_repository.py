@@ -1,5 +1,6 @@
 from sqlalchemy import text
 from storage.db_engine import get_engine
+from app.utils.ats_slug import loggable_ats_slug
 
 engine = get_engine()
 
@@ -579,5 +580,6 @@ def get_failing_ats_integrations(days_threshold: int = 3) -> list[dict]:
     for row in rows:
         d = dict(row)
         d["company_ats_id"] = str(d["company_ats_id"])
+        d["ats_slug"] = loggable_ats_slug(d["provider"], d["ats_slug"])
         result.append(d)
     return result

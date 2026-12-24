@@ -4,6 +4,7 @@ from typing import Any, Dict
 import requests
 
 from app.adapters.ats.registry import get_adapter
+from app.utils.ats_slug import loggable_ats_slug
 
 logger = logging.getLogger("openjobseu.discovery")
 
@@ -13,6 +14,7 @@ def probe_ats(provider: str, slug: str) -> Dict[str, Any] | None:
 
     normalized_provider = str(provider or "").strip()
     normalized_slug = str(slug or "").strip()
+    safe_slug = loggable_ats_slug(normalized_provider, normalized_slug)
 
     try:
         adapter = get_adapter(normalized_provider)
@@ -23,7 +25,7 @@ def probe_ats(provider: str, slug: str) -> Dict[str, Any] | None:
                 "component": "discovery",
                 "phase": "probe",
                 "provider": normalized_provider,
-                "slug": normalized_slug,
+                "slug": safe_slug,
                 "error": str(exc),
             },
         )
@@ -38,7 +40,7 @@ def probe_ats(provider: str, slug: str) -> Dict[str, Any] | None:
                 "component": "discovery",
                 "phase": "probe",
                 "provider": normalized_provider,
-                "slug": normalized_slug,
+                "slug": safe_slug,
                 "error": str(exc),
             },
         )
@@ -46,24 +48,24 @@ def probe_ats(provider: str, slug: str) -> Dict[str, Any] | None:
     except requests.RequestException as exc:
         # 404s and network errors are expected during blind probing/guessing
         logger.debug(
-            f"discovery probe request failed [{normalized_provider}/{normalized_slug}]: {exc}",
+            f"discovery probe request failed [{normalized_provider}/{safe_slug or 'redacted'}]: {exc}",
             extra={
                 "component": "discovery",
                 "phase": "probe",
                 "provider": normalized_provider,
-                "slug": normalized_slug,
+                "slug": safe_slug,
             },
         )
         return None
     except Exception as exc:
         logger.warning(
-            f"discovery probe unexpected error [{normalized_provider}/{normalized_slug}]: {exc}",
+            f"discovery probe unexpected error [{normalized_provider}/{safe_slug or 'redacted'}]: {exc}",
             exc_info=True,
             extra={
                 "component": "discovery",
                 "phase": "probe",
                 "provider": normalized_provider,
-                "slug": normalized_slug,
+                "slug": safe_slug,
                 "error": str(exc),
             },
         )

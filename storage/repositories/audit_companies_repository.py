@@ -1,5 +1,6 @@
 from sqlalchemy import text
 from storage.db_engine import get_engine
+from app.utils.ats_slug import loggable_ats_slug
 
 
 def get_audit_companies_list(
@@ -44,5 +45,5 @@ def get_audit_companies_list(
         "total": total,
         "limit": limit,
         "offset": offset,
-        "items": [dict(r) for r in rows],
+        "items": [{**r, "ats_slug": loggable_ats_slug(r["ats_provider"], r["ats_slug"])} for r in rows],
     }

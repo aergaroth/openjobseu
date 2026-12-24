@@ -227,7 +227,7 @@ VALID_JOBS = [
                 "department": {"data": {"id": "99", "type": "departments"}},
                 "locations": {"data": [{"id": "77", "type": "locations"}]},
             },
-            "_ats_slug": "test-company",
+            "_company_id": "test-company",
             "_included": {
                 ("departments", "99"): {
                     "id": "99",
@@ -465,7 +465,7 @@ INVALID_JOBS = [
             "links": {"careersite-job-url": "https://example.com"},
             "attributes": {"title": "", "body": "desc", "remote-status": "none"},
             "relationships": {},
-            "_ats_slug": "test",
+            "_company_id": "test",
             "_included": {},
         },
     ),
@@ -477,7 +477,7 @@ INVALID_JOBS = [
             "links": {"careersite-job-url": "https://example.com"},
             "attributes": {"title": "Dev", "body": "desc", "remote-status": "none"},
             "relationships": {},
-            "_ats_slug": "test",
+            "_company_id": "test",
             "_included": {},
         },
     ),

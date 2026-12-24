@@ -9,6 +9,7 @@ from urllib3.util.retry import Retry
 from requests.exceptions import JSONDecodeError
 
 from app.adapters.ats.utils import to_utc_datetime
+from app.utils.ats_slug import loggable_ats_slug
 from app.domain.jobs.cleaning import normalize_remote_scope as _normalize_remote_scope
 
 logger = logging.getLogger(__name__)
@@ -113,14 +114,16 @@ class ATSAdapter(ABC):
         try:
             return response.json()
         except JSONDecodeError as e:
-            raw_text = response.text[:500]
+            safe_slug = loggable_ats_slug(self.source_name, slug)
+            # An error page may echo the request, so drop the body when the slug is a credential.
+            raw_text = response.text[:500] if safe_slug is not None else None
             provider = self.source_name.title()
             msg = f"Failed to decode JSON from {provider} ATS"
             if context:
                 msg += f" {context}"
 
             log_extra = {
-                "ats_slug": slug,
+                "ats_slug": safe_slug,
                 "http_status": response.status_code,
                 "response_text": raw_text,
             }
@@ -129,7 +132,9 @@ class ATSAdapter(ABC):
 
             logger.error(msg, extra=log_extra)
 
-            err_msg = f"{provider} API returned non-JSON response for {slug}"
+            err_msg = f"{provider} API returned non-JSON response"
+            if safe_slug is not None:
+                err_msg += f" for {safe_slug}"
             if context:
                 err_msg += f" ({context})"
             raise ValueError(err_msg) from e

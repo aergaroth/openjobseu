@@ -11,6 +11,8 @@ logger = logging.getLogger(__name__)
 
 
 class TeamtailorAdapter(ATSAdapter):
+    # ats_slug is a per-company API token: it may only ever reach the Authorization header.
+    # Never copy it into jobs, identifiers or logs (see app/utils/ats_slug.py).
     source_name = "teamtailor"
     active = True
     # Teamtailor uses API tokens per company — subdomains from search results cannot
@@ -33,7 +35,14 @@ class TeamtailorAdapter(ATSAdapter):
         token = str(company.get("ats_slug") or "").strip()
         if not token:
             raise ValueError("ats_slug cannot be empty for teamtailor adapter")
+        TeamtailorAdapter._check_token_format(token)
         return token
+
+    @staticmethod
+    def _check_token_format(token: str) -> None:
+        # requests echoes the whole header value when it rejects one, so fail first without it.
+        if any(char.isspace() for char in token):
+            raise ValueError("Teamtailor API token must not contain whitespace")
 
     @staticmethod
     def _build_included_lookups(included: Any) -> dict:
@@ -80,7 +89,8 @@ class TeamtailorAdapter(ATSAdapter):
             for job in job_items:
                 if not isinstance(job, dict):
                     continue
-                job["_ats_slug"] = token
+                job["_company_id"] = str(company.get("company_id") or "")
+                job["_company_name"] = str(company.get("legal_name") or "")
                 job["_included"] = included
                 job["_updated_at_flat"] = (job.get("attributes") or {}).get("updated-at")
 
@@ -94,9 +104,11 @@ class TeamtailorAdapter(ATSAdapter):
         return self._filter_incremental_jobs(all_jobs, updated_since, ["_updated_at_flat"])
 
     def normalize(self, raw_job: Dict) -> Dict | None:
-        slug = raw_job.get("_ats_slug")
-        if not slug:
-            raise ValueError("Missing _ats_slug in raw_job. Ensure fetch() was called.")
+        if "_company_id" not in raw_job:
+            raise ValueError("Missing _company_id in raw_job. Ensure fetch() was called.")
+        company_id = raw_job.get("_company_id")
+        # company_id survives token rotation; it is empty only for ad-hoc fetches that persist nothing.
+        source = f"teamtailor:{company_id}" if company_id else "teamtailor"
 
         included: dict = raw_job.get("_included") or {}
         job_id = raw_job.get("id")
@@ -166,13 +178,11 @@ class TeamtailorAdapter(ATSAdapter):
         # --- Dates ---
         first_seen_at = normalize_source_datetime(attrs.get("created-at")) or datetime.now(timezone.utc).isoformat()
 
-        company_name = (
-            self._extract_company_name_from_job(raw_job) or slug.replace("-", " ").replace("_", " ").strip().title()
-        )
+        company_name = self._extract_company_name_from_job(raw_job) or raw_job.get("_company_name") or "Unknown"
 
         return {
-            "job_id": f"teamtailor:{slug}:{job_id}",
-            "source": f"teamtailor:{slug}",
+            "job_id": f"{source}:{job_id}",
+            "source": source,
             "source_job_id": str(job_id),
             "source_url": source_url,
             "title": title,
@@ -190,6 +200,7 @@ class TeamtailorAdapter(ATSAdapter):
         token = str(slug or "").strip()
         if not token:
             raise ValueError("slug cannot be empty for teamtailor probe")
+        self._check_token_format(token)
 
         auth_headers = self._auth_headers(token)
         params = {
@@ -214,9 +225,7 @@ class TeamtailorAdapter(ATSAdapter):
         jobs_total: int = (data.get("meta") or {}).get("record-count", len(job_items))
         remote_hits = 0
         recent_job_at: datetime | None = None
-        company_name = (
-            self._extract_company_name(job_items, included) or token.replace("-", " ").replace("_", " ").strip().title()
-        )
+        company_name = self._extract_company_name(job_items, included) or None
 
         for job in job_items:
             if not isinstance(job, dict):
