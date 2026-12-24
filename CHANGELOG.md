@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.49.6](https://github.com/aergaroth/openjobseu/compare/v2.49.5...v2.49.6) (2026-12-24)
+
+
+### Bug Fixes
+
+* move audit bastion to europe-north1-b and keep it on image updates ([e0e90fc](https://github.com/aergaroth/openjobseu/commit/e0e90fc7c4f26cb4233bfac695faf79187b05200))
+* move audit bastion to europe-north1-b and keep it on image updates ([a4d66ec](https://github.com/aergaroth/openjobseu/commit/a4d66ecdb39cf5f94a17bcbb0001d335e524c2a3))
+
 ## [2.49.5](https://github.com/aergaroth/openjobseu/compare/v2.49.4...v2.49.5) (2026-12-24)
 
 
