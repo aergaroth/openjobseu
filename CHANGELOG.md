@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.49.5](https://github.com/aergaroth/openjobseu/compare/v2.49.4...v2.49.5) (2026-12-24)
+
+
+### Bug Fixes
+
+* stop returning 503 to scheduled calls during cold start ([c009281](https://github.com/aergaroth/openjobseu/commit/c009281d27e2a3d2d68931227f41d29b31463f9b))
+* stop returning 503 to scheduled calls during cold start ([e7ec2f7](https://github.com/aergaroth/openjobseu/commit/e7ec2f713242af4d84a1ad23f319a002f954d8b1))
+
 ## [2.49.4](https://github.com/aergaroth/openjobseu/compare/v2.49.3...v2.49.4) (2026-10-11)
 
 
