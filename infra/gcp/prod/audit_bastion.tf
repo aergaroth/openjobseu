@@ -1,6 +1,6 @@
 locals {
   audit_bastion_name                 = "openjobseu-audit-bastion"
-  audit_bastion_zone                 = "${var.region}-a"
+  audit_bastion_zone                 = "${var.region}-b"
   audit_bastion_port                 = 8888
   audit_bastion_idle_timeout_seconds = 2700
 }
@@ -102,6 +102,12 @@ resource "google_compute_instance" "audit_bastion" {
       size  = 10
       type  = "pd-standard"
     }
+  }
+
+  # The image family moves with every Debian point release; without this each one
+  # would destroy and recreate the VM, which fails if the zone is out of capacity.
+  lifecycle {
+    ignore_changes = [boot_disk[0].initialize_params[0].image]
   }
 
   network_interface {
