@@ -31,8 +31,6 @@ jobs:
       TF_VAR_google_client_secret: ${{ secrets.DEV_GOOGLE_CLIENT_SECRET }}
       TF_VAR_session_secret_key: ${{ secrets.DEV_SESSION_SECRET_KEY }}
       TF_VAR_allowed_auth_email: ${{ secrets.DEV_ALLOWED_AUTH_EMAIL }}
-      TF_VAR_google_api_key: ${{ secrets.DEV_GOOGLE_API_KEY }}
-      TF_VAR_google_cse_id: ${{ secrets.DEV_GOOGLE_CSE_ID }}
       TF_VAR_serper_api_key: ${{ secrets.DEV_SERPER_API_KEY }}
 
     steps:
@@ -49,7 +47,7 @@ jobs:
 
       - run: terraform init -input=false
       - run: terraform validate
-      - run: terraform plan -input=false
+      - run: terraform plan -input=false -lock=false
 
 
   plan-prod:
@@ -66,8 +64,6 @@ jobs:
       TF_VAR_google_client_secret: ${{ secrets.PROD_GOOGLE_CLIENT_SECRET }}
       TF_VAR_session_secret_key: ${{ secrets.PROD_SESSION_SECRET_KEY }}
       TF_VAR_allowed_auth_email: ${{ secrets.PROD_ALLOWED_AUTH_EMAIL }}
-      TF_VAR_google_api_key: ${{ secrets.PROD_GOOGLE_API_KEY }}
-      TF_VAR_google_cse_id: ${{ secrets.PROD_GOOGLE_CSE_ID }}
       TF_VAR_serper_api_key: ${{ secrets.PROD_SERPER_API_KEY }}
 
     steps:
@@ -84,4 +80,4 @@ jobs:
 
       - run: terraform init -input=false
       - run: terraform validate
-      - run: terraform plan -input=false
+      - run: terraform plan -input=false -lock=false

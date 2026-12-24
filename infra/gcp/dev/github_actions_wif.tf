@@ -173,6 +173,13 @@ resource "google_project_iam_member" "github_plan_secret_manager_viewer" {
   member  = "serviceAccount:${google_service_account.github_terraform_plan.email}"
 }
 
+# Read-only. Needed for storage.buckets.getIamPolicy, so that plan can refresh the state bucket IAM members.
+resource "google_project_iam_member" "github_plan_security_reviewer" {
+  project = var.project_id
+  role    = "roles/iam.securityReviewer"
+  member  = "serviceAccount:${google_service_account.github_terraform_plan.email}"
+}
+
 output "github_actions_workload_identity_provider" {
   description = "Full Workload Identity Provider resource name for GitHub Actions in dev."
   value       = google_iam_workload_identity_pool_provider.github_actions.name
