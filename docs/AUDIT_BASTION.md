@@ -54,7 +54,7 @@ The VM is created in the stopped state. Start it before an audit session:
 
 ```bash
 gcloud compute instances start openjobseu-audit-bastion \
-  --zone=europe-north1-a
+  --zone=europe-north1-b
 ```
 
 Wait until the VM status becomes `RUNNING`.
@@ -65,7 +65,7 @@ Forward the local port `8888` to the bastion proxy:
 
 ```bash
 gcloud compute ssh openjobseu-audit-bastion \
-  --zone=europe-north1-a \
+  --zone=europe-north1-b \
   --tunnel-through-iap \
   -- -L 8888:127.0.0.1:8888 -N
 ```
@@ -88,7 +88,7 @@ You can still stop it manually after the session:
 
 ```bash
 gcloud compute instances stop openjobseu-audit-bastion \
-  --zone=europe-north1-a
+  --zone=europe-north1-b
 ```
 
 ## Troubleshooting
@@ -101,7 +101,7 @@ If the panel does not load:
 
 ```bash
 gcloud compute ssh openjobseu-audit-bastion \
-  --zone=europe-north1-a \
+  --zone=europe-north1-b \
   --tunnel-through-iap \
   --command='sudo journalctl -u openjobseu-audit-bastion -n 100 --no-pager'
 ```
@@ -110,7 +110,7 @@ gcloud compute ssh openjobseu-audit-bastion \
 
 ```bash
 gcloud compute ssh openjobseu-audit-bastion \
-  --zone=europe-north1-a \
+  --zone=europe-north1-b \
   --tunnel-through-iap \
   --command='sudo journalctl -u openjobseu-audit-bastion-idle-stop.service -n 100 --no-pager'
 ```
