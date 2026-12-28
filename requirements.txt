@@ -25,7 +25,7 @@ asn1crypto==1.5.1
     # via scramp
 attrs==26.1.0
     # via aiohttp
-authlib==1.9.12
+authlib==1.10.0
     # via -r requirements.in
 beautifulsoup4==4.15.0
     # via -r requirements.in
@@ -42,7 +42,7 @@ charset-normalizer==3.4.6
     # via requests
 click==8.3.1
     # via uvicorn
-cloud-sql-python-connector[pg8000]==1.24.3
+cloud-sql-python-connector[pg8000]==1.24.4
     # via -r requirements.in
 cryptography==46.0.5
     # via
@@ -52,7 +52,7 @@ cryptography==46.0.5
     #   joserfc
 dnspython==2.8.0
     # via cloud-sql-python-connector
-fastapi==0.168.3
+fastapi==0.168.4
     # via -r requirements.in
 frozenlist==1.8.0
     # via
@@ -139,9 +139,9 @@ protobuf==6.33.6
     #   googleapis-common-protos
     #   grpcio-status
     #   proto-plus
-psycopg[binary]==3.3.10
+psycopg[binary]==3.3.11
     # via -r requirements.in
-psycopg-binary==3.3.10
+psycopg-binary==3.3.11
     # via psycopg
 pyasn1==0.6.3
     # via pyasn1-modules
@@ -171,7 +171,7 @@ sqlalchemy==2.1.10
     # via
     #   -r requirements.in
     #   alembic
-starlette==1.10.0
+starlette==1.11.2
     # via
     #   -r requirements.in
     #   fastapi
@@ -190,8 +190,10 @@ typing-inspection==0.4.2
     # via
     #   fastapi
     #   pydantic
-urllib3==2.6.3
-    # via requests
+urllib3==2.8.1
+    # via
+    #   cloud-sql-python-connector
+    #   requests
 uvicorn==0.58.0
     # via -r requirements.in
 yarl==1.23.0
